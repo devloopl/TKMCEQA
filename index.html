@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doha to TKM Walk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@200;300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, minimal, a quiet sense of distance — the team's walk seen from orbit
+   IDEA: a mission tracker: a globe with one glowing path from Doha to TKM, Kollam
+   PICTURE: full-width rotatable 3D globe, real country outlines, walked path lit in country colours
+   COLOUR and TYPE: deep night-blue space in both themes, white ink, one colour per country; Inter Tight 200 for the big number, Inter text
+   LAYOUT: globe hero with a small HUD; slim country track; a quiet list of countries; organiser box last */
+:root{color-scheme:dark;--bg:#050b16;--ink:#eef3fa;--mute:#8a9bb3;--line:#1a2840;--card:#0a1424;--grn:#3ccf7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+.hero{position:relative;height:clamp(560px,88vh,900px);background:radial-gradient(90% 70% at 62% 60%,#0a1730 0,#02050c 75%)}
+#globe{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#globe:active{cursor:grabbing}
+.hud{position:absolute;top:clamp(20px,4vw,48px);left:max(5vw,16px);max-width:380px;pointer-events:none}
+.eyebrow{font-size:14px;color:var(--mute);margin:0 0 6px}
+.head{font:400 clamp(48px,7vw,92px)/.92 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.head em{font-style:italic;color:#c9d7ea}
+.tag{margin:0 0 22px;font-size:16px;color:#b9c6d8;max-width:26em}
+.mot{margin:14px 0 0;font:italic 400 22px/1.25 "Instrument Serif",Georgia,serif;color:#e6edf7;max-width:20em}
+.story{padding:88px 0 8px;text-align:center}
+.story p{margin:0 auto;max-width:18em;font:400 clamp(32px,4.6vw,56px)/1.08 "Instrument Serif",Georgia,serif;text-wrap:balance}
+.story p em{color:#9fb3cf}
+.story .sm{margin-top:20px;font:400 17px/1.6 Inter,sans-serif;color:var(--mute);max-width:34em}
+.close{padding:96px 16px 24px;text-align:center}
+.close p{margin:0;font:italic 400 clamp(40px,7vw,88px)/1 "Instrument Serif",Georgia,serif}
+.close span{display:block;margin-top:14px;font-size:14px;color:var(--mute)}
+.big{font:200 clamp(52px,7.5vw,96px)/.9 "Inter Tight",sans-serif;letter-spacing:-.04em;margin:0}
+.big small{font-size:15px;font-weight:300;letter-spacing:0;color:var(--mute);margin-left:.2em}
+.of{margin:10px 0 0;color:var(--mute);font-size:15px}
+.of b{color:var(--ink);font-weight:500}
+.now{margin:18px 0 0;font-size:15px;color:var(--mute)}
+.now b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.zm{position:absolute;right:max(5vw,16px);top:clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:6px}
+.zm button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(10,20,36,.7);color:var(--ink);border:1px solid var(--line);font-size:18px;font-weight:400;backdrop-filter:blur(6px)}
+.x-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;pointer-events:auto}
+.go a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:var(--ink);background:rgba(10,20,36,.72);border:1px solid #263a5a;backdrop-filter:blur(6px)}
+.go a:first-child{background:var(--ink);color:#050b16;border-color:var(--ink)}
+.go a:focus-visible{outline:2px solid var(--grn);outline-offset:2px}
+.gnote{flex-basis:100%;font-size:12px;color:#5d6f8a;margin:2px 0 0}
+details.stops li a{color:inherit;text-decoration:none;border-bottom:1px dotted #3a5070}
+details.stops li a:hover{border-bottom-color:currentColor}
+.layers{position:absolute;left:50%;bottom:18px;transform:translateX(-30%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(8,16,30,.72);border:1px solid #23344f;backdrop-filter:blur(8px)}
+.layers button{min-height:38px;padding:0 16px;border-radius:999px;background:transparent;color:var(--mute);font-weight:500;font-size:14px}
+.layers button[aria-pressed=true]{background:var(--ink);color:#050b16}
+.legend{position:absolute;left:50%;bottom:72px;transform:translateX(-30%);font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px;background:rgba(8,16,30,.6);padding:6px 12px;border-radius:999px}
+.legend[hidden]{display:none}
+.legend i{display:inline-block;width:110px;height:6px;border-radius:3px;background:linear-gradient(90deg,#6ec6ff,#ffd166,#ff6b3d)}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.2px solid #ffd68c;background:rgba(255,196,110,.3);vertical-align:-2px}
+.here{position:relative;margin-top:64px;border-radius:24px;overflow:hidden;background:linear-gradient(150deg,var(--t,#2f7d4a) 0%,#0b1628 78%);border:1px solid #1f3150}
+.here .in{position:relative;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.here .lab{font-size:14px;color:#dfe8f3;opacity:.85;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.here .lab .live{width:8px;height:8px;border-radius:50%;background:#7ff0b3;box-shadow:0 0 0 0 #7ff0b380;animation:live 1.8s infinite}
+@keyframes live{to{box-shadow:0 0 0 10px #7ff0b300}}
+.here h3{margin:0 0 14px;font:400 clamp(34px,4.6vw,56px)/1 "Instrument Serif",Georgia,serif}
+.here .feel{margin:0;font-size:18px;line-height:1.6;color:#eef3fa;max-width:34em}
+.here .near{margin:16px 0 0;font-size:14px;color:#c4d0df}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.tile{background:rgba(3,10,24,.42);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px}
+.tile .k{font-size:13px;color:#a9b8cc;margin:0 0 4px}
+.tile .v{font:400 26px/1.1 "Instrument Serif",Georgia,serif;margin:0;color:#fff}
+.tile .d{font-size:13px;color:#c4d0df;margin:4px 0 0}
+.tile.wide{grid-column:1/-1}
+.cards-h{margin-top:88px}
+.cards-sub{margin:-8px 0 20px;color:var(--mute)}
+.pcs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:thin}
+.pc{flex:0 0 min(300px,80%);scroll-snap-align:start;min-height:330px;border-radius:20px;padding:20px;display:flex;flex-direction:column;background:linear-gradient(165deg,var(--t) 0%,#0b1628 85%);border:1px solid #1f3150;position:relative}
+.pc .st{font-size:12px;color:#dfe8f3;opacity:.85;display:flex;justify-content:space-between;gap:8px}
+.pc h4{color:#fff;margin:14px 0 10px;font:400 30px/1.02 "Instrument Serif",Georgia,serif}
+.pc p{margin:0;font-size:14.5px;line-height:1.55;color:#e3eaf4}
+.pc .ft{margin-top:auto;padding-top:14px;font-size:13px;color:#c4d0df;border-top:1px solid rgba(255,255,255,.12)}
+.pc .ft b{color:#fff;font-weight:600}
+.pc.lock{background:#0a1424;border-style:dashed}
+.pc.lock h4{color:#8a9bb3}
+.pc.lock p{color:var(--mute)}
+.pc.now{outline:2px solid #7ff0b3;outline-offset:2px}
+.pcnav{display:flex;gap:8px;justify-content:flex-end}
+.pcnav button{width:46px;padding:0}
+@media(max-width:800px){.here .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.layers{left:auto;right:16px;transform:none;bottom:16px}.layers button{padding:0 11px;font-size:13px}.legend{left:16px;transform:none;bottom:68px}}
+.hint{position:absolute;right:max(5vw,16px);bottom:24px;font-size:13px;color:#5d6f8a;pointer-events:none}
+.track{padding:28px 0 8px}
+.bar{display:flex;gap:3px;height:6px}
+.bar div{position:relative;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0}
+.tl{display:flex;gap:3px;margin-top:8px;font-size:12px;color:var(--mute)}
+.tl span{overflow:hidden;white-space:nowrap;text-overflow:clip}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:22px;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:500}
+h2{font:300 clamp(26px,3vw,34px)/1.1 "Inter Tight",sans-serif;margin:64px 0 18px;letter-spacing:-.01em}
+.rows{border-top:1px solid var(--line)}
+.r{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.r .n{font-weight:500}
+.r .s{font-size:13px;color:var(--mute)}
+.r .k{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
+.mini{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%}
+details.stops{grid-column:1/-1;margin-top:-4px}
+details.stops summary{font-size:13px;color:var(--mute);cursor:pointer;list-style:none;min-height:24px}
+details.stops summary::-webkit-details-marker{display:none}
+details.stops summary::before{content:"+ ";}
+details[open].stops summary::before{content:"– "}
+details.stops ul{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:2px 24px;font-size:14px}
+details.stops li{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
+details.stops li.ok{color:var(--ink)}
+details.stops li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.admin{margin:56px 0 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);max-width:520px}
+.admin p{margin:0 0 12px;font-weight:500}
+.fr{display:flex;gap:8px;flex-wrap:wrap}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+input{flex:1 1 200px;font:500 16px Inter,sans-serif;padding:0 14px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#050b16;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--grn);outline-offset:2px}
+button{font:600 15px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:#050b16;cursor:pointer}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+.msg{margin:10px 0 0;font-size:14px;color:var(--grn);min-height:1.4em;font-weight:400}
+footer{padding:56px 16px 48px;text-align:center;font-size:13px;color:#5d6f8a}
+@media(max-width:700px){.hint{display:none}.zm{display:none}.r{grid-template-columns:minmax(0,1fr) auto}.r .mini{grid-column:1/-1;order:3}}
+.gwrap{position:absolute;inset:0}
+.hud{z-index:2}
+@media(max-width:700px){
+ .hero{height:auto;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 75%,#0a1730 0,#02050c 80%)}
+ .hud{position:relative;top:auto;left:auto;max-width:none;padding:22px 18px 0}
+ .eyebrow{font-size:13px;margin-bottom:4px}
+ .head{font-size:46px;margin-bottom:6px}
+ .tag{font-size:15px;margin-bottom:14px}
+ .big{font-size:58px}.big small{font-size:14px}
+ .of{margin-top:6px;font-size:14px}
+ .now{margin-top:12px;font-size:14px}
+ .mot{font-size:19px;margin-top:10px}
+ .gwrap{position:relative;inset:auto;height:clamp(420px,62vh,560px);margin-top:4px}
+ #globe{touch-action:pan-y}
+ .layers{left:50%;right:auto;transform:translateX(-50%);bottom:14px}
+ .layers button{padding:0 14px;font-size:14px;min-height:40px}
+ .legend{left:50%;transform:translateX(-50%);bottom:66px;white-space:nowrap}
+ .legend i{width:80px}
+ .track{padding-top:18px}
+ .tl{font-size:11px}
+ .meta{flex-direction:column;gap:4px;margin-top:14px}
+ .story{padding:56px 0 0}
+ .story p{font-size:32px}
+ .story .sm{font-size:15.5px;text-align:left}
+ .here{margin-top:44px;border-radius:20px}
+ .here .in{padding:20px 18px;gap:18px}
+ .here h3{font-size:36px}
+ .here .feel{font-size:16px}
+ .tile{padding:12px 14px}.tile .v{font-size:23px}
+ .cards-h{margin-top:56px}
+ .pc{flex-basis:84%;min-height:300px}
+ .pcnav{display:none}
+ .pcs{margin:0 -18px;padding:4px 18px 16px;scroll-padding-left:18px}
+ .close{padding:64px 18px 16px}.close p{font-size:42px}
+ .admin{max-width:none}
+ .admin .fr input{flex-basis:100%}
+ .admin .fr button{flex:1}
+}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="hud">
+    <p class="eyebrow">TKMCEQA Step-Up · December 2026</p>
+    <h1 class="head">Journey <em>to</em> Home</h1>
+    <p class="tag">Doha to the gates of TKM, Kollam. Every step counts.</p>
+    <p class="big"><span id="km">0</span><small>km walked together</small></p>
+    <p class="of" id="of"></p>
+    <p class="now" id="now"></p>
+    <p class="mot" id="mot"></p>
+  </div>
+  <div class="gwrap">
+  <canvas id="globe" aria-label="3D globe showing the team's walking route from Doha to TKM College of Engineering, Kollam"></canvas>
+  <div class="zm"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zr" aria-label="Reset view">⟲</button></div>
+  <div class="layers" role="group" aria-label="Map layer"><button type="button" data-l="terrain" aria-pressed="true">Terrain</button><button type="button" data-l="people" aria-pressed="false">People</button><button type="button" data-l="climate" aria-pressed="false">Climate</button></div>
+  <div class="legend" id="legend" hidden></div>
+  <div class="hint">Drag to turn · scroll or pinch to zoom</div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="track">
+    <div class="bar" id="bar"></div>
+    <div class="tl" id="tl"></div>
+    <div class="meta"><span><b id="stx">0</b> team steps</span><span id="pace"></span><span id="upd">Loading…</span></div>
+  </div>
+
+  <section class="story">
+    <p id="story"></p>
+    <p class="sm">We left that campus years ago for desert cities and late shifts. This December, every TKMian in Qatar walks together, through Saudi sands, past Basra and the long Iranian coast, across Sindh and down India's western shore, until the road ends where it all began.</p>
+  </section>
+  <section class="here" id="here" aria-live="polite"></section>
+
+  <h2 class="cards-h">Postcards from the road</h2>
+  <p class="cards-sub">Fourteen places between Doha and Kollam. Each one unlocks when the team walks into it.</p>
+  <div class="pcs-wrap">
+    <div class="pcs" id="pcs"></div>
+    <div class="pcnav"><button type="button" class="ghost" id="pprev" aria-label="Previous postcards">←</button><button type="button" class="ghost" id="pnext" aria-label="Next postcards">→</button></div>
+  </div>
+
+  <form class="admin" id="admin" hidden style="display:none">
+    <p>Organiser update</p>
+    <label for="steps">Team steps, total so far (from the Step Up app)</label>
+    <div class="fr">
+      <input id="steps" type="text" inputmode="numeric" autocomplete="off">
+      <button type="submit" id="save">Save</button>
+      <button type="button" id="undo" class="ghost" hidden>Undo</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</div>
+
+<section class="close"><p>Every step TKMCEQA takes counts.</p><span>Walk on. We are going home together.</span></section>
+<footer>A hypothetical route through real towns, in straight lines between stops · 1 step ≈ 0.76 m<br>Big Day jog · Friday, Jan 1, 2027 · Together we walk. Together we win.</footer>
+
+<script>window.echarts={registerMap:function(n,g){window.__WORLD=g}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
+<script>
+{
+const STRIDE=0.76;
+const CO={QA:["Qatar","#ff4f7b","Qatar"],SA:["Saudi Arabia","#3ccf7a","Saudi Arabia"],KW:["Kuwait","#2cc4d4","Kuwait"],IQ:["Iraq","#ff7a5c","Iraq"],IR:["Iran","#b08cff","Iran"],PK:["Pakistan","#6f8cff","Pakistan"],IN:["India","#ffad33","India"]};
+// name, lat, lon, country entered, population (approx.), Dec avg high °C, Dec avg low °C, region
+const W=[
+ ["Doha",25.295,51.531,"QA",1.2e6,24,16,0],["Abu Samra border",24.75,50.82,"SA",0,24,13,1],["Al Hofuf",25.383,49.586,"SA",1.1e6,23,11,1],["Dammam",26.42,50.09,"SA",1.5e6,22,12,2],
+ ["Jubail",27.004,49.646,"SA",4e5,22,13,2],["Al Khafji",28.439,48.491,"SA",1e5,21,10,2],["Nuwaiseeb border",28.56,48.40,"KW",0,21,10,3],["Kuwait City",29.376,47.977,"KW",3e6,20,9,3],
+ ["Abdali–Safwan border",30.10,47.72,"IQ",0,20,8,4],["Basra",30.508,47.783,"IQ",1.4e6,20,8,4],["Shalamcheh border",30.50,48.04,"IR",0,20,8,5],["Abadan",30.339,48.304,"IR",2.3e5,21,9,5],
+ ["Bushehr",28.92,50.83,"IR",2.5e5,21,11,5],["Bandar Abbas",27.18,56.27,"IR",5.3e5,25,14,6],["Jask",25.64,57.77,"IR",2e4,25,17,6],["Chabahar",25.29,60.64,"IR",1e5,25,17,7],
+ ["Rimdan–Gabd border",25.20,61.62,"PK",0,25,15,7],["Gwadar",25.126,62.32,"PK",9e4,25,14,7],["Ormara",25.21,64.64,"PK",5e4,26,15,7],["Karachi",24.86,67.01,"PK",1.9e7,27,13,8],
+ ["Hyderabad (Sindh)",25.396,68.377,"PK",1.9e6,26,11,8],["Munabao border",25.73,70.24,"IN",0,26,10,9],["Barmer",25.75,71.39,"IN",1.2e5,26,10,9],["Jodhpur",26.24,73.02,"IN",1.4e6,26,10,9],
+ ["Ahmedabad",23.02,72.57,"IN",8e6,29,14,10],["Surat",21.17,72.83,"IN",7e6,31,17,10],["Mumbai",19.076,72.877,"IN",2.1e7,32,20,11],["Ratnagiri",16.99,73.31,"IN",8e4,33,19,11],
+ ["Goa (Panaji)",15.49,73.83,"IN",1.1e5,33,21,11],["Mangaluru",12.91,74.86,"IN",6.5e5,33,22,12],["Kozhikode",11.26,75.78,"IN",2e6,32,23,12],["Kochi",9.93,76.27,"IN",2.1e6,32,23,13],
+ ["TKM College of Engineering, Kollam",8.9142,76.6336,"IN",1.1e6,31,23,13]
+];
+// region: name, tint, December sky, greeting, language, taste, feel
+const R=[
+ ["Doha and the Qatar desert","#c9a26b","Sunny days, mild evenings","Marhaba","Arabic","Machboos and karak chai","Morning breeze off the Corniche, dhows bobbing in the bay, then the city falls away into flat, pale gravel desert and the long Salwa Road south."],
+ ["The Al-Ahsa oasis","#8a9b4f","Clear and dry, cool nights","Ahlan wa sahlan","Arabic","Khalas dates and Arabic gahwa","Past the Salwa crossing the road bends inland to Al-Ahsa, one of the largest palm oases on Earth: endless date palms, warm springs and the cool limestone caves of Jabal Al-Qarah."],
+ ["The Eastern Province coast","#c4a070","Sunny, breezy by the Gulf","Marhaba","Arabic","Kabsa, rice and spiced lamb","Back to the Gulf: refinery flares on the horizon, glittering salt flats, and a highway north past Dammam and Jubail with the sea on your right for hours."],
+ ["Kuwait","#c7a27a","Cool, the odd winter shower","Marhaba","Arabic","Mutabbaq samak, fish on spiced rice","Kuwait Towers rise on the skyline. December is camping season, when families pitch tents in the desert around fires and the nights turn properly cold."],
+ ["Basra and the Shatt al-Arab","#6f8f5a","Cool, occasional showers","Shlonak?","Iraqi Arabic","Masgouf, river fish grilled by the fire","The Tigris and Euphrates have joined into the Shatt al-Arab. Date groves line the water, and to the north lie the ancient marshes of Mesopotamia."],
+ ["Khuzestan and the Bushehr coast","#9a7a58","Mild, some winter rain","Salam","Persian","Ghalieh mahi, a tangy fish stew","Across the river into Iran's oil country, then south along a coast where the Zagros foothills crowd the sea and the fishing ports smell of salt and diesel."],
+ ["The Strait of Hormuz","#4f8fa8","Warm days, pleasant nights","Salam","Persian","Ghalieh meygoo, spicy shrimp stew","At Bandar Abbas the Strait of Hormuz narrows. Across the water sit the red-earth islands of Hormuz and Qeshm, and mangrove forests line the shore."],
+ ["The Makran coast","#b89a72","Sunny, steady sea breeze","Salam","Balochi","Fresh fish and Balochi sajji","The wild Makran coast: empty beaches, wind-carved cliffs and mud volcanoes, a road with more camels than cars, and the deep-water port of Gwadar."],
+ ["Sindh and the Indus","#7f9152","Dry, hazy, cool mornings","Assalam o alaikum","Urdu and Sindhi","Sindhi biryani and Karachi nihari","Karachi hits all at once: horns, rickshaws, chai stalls and twenty million people. Then the road follows the Indus north-east through green Sindh farmland."],
+ ["The Thar desert","#d4a35f","Clear skies, cold nights","Khamma ghani","Marwari","Dal baati churma and mirchi bada","Over the border at Munabao the Thar desert opens up: rolling dunes, camel carts, bright turbans, and at last Jodhpur's blue houses beneath Mehrangarh Fort."],
+ ["Gujarat","#c98b4a","Sunny and pleasant","Kem cho","Gujarati","Dhokla, khakhra and Surti undhiyu","South through Ahmedabad's old walled neighbourhoods and kite-strung rooftops to Surat, the city that cuts most of the world's diamonds."],
+ ["The Konkan coast","#4f9a7d","Warm and dry, sea breeze","Namaskar","Marathi and Konkani","Vada pav, then Goan fish curry rice","Evening crowds on Mumbai's Marine Drive, then the quiet Konkan: red laterite cliffs, mango orchards, fishing villages and Goa's white churches."],
+ ["Coastal Karnataka and Malabar","#3f8a4f","Warm and humid","Namaskara","Tulu, Kannada and Malayalam","Kori rotti and Kozhikode biryani with halwa","Temple towns and cashew factories around Mangaluru, then Kerala begins: coconut palms everywhere, and Kozhikode, where Vasco da Gama landed in 1498."],
+ ["Home stretch: Kochi to Kollam","#2f7d4a","Warm, humid, a chance of showers","Namaskaram","Malayalam","Karimeen pollichathu, appam and stew, Kollam cashews","Chinese fishing nets at Fort Kochi, backwaters and houseboats, rain-washed green, the smell of cashew in Kollam, and then, at last, the gate of TKM."]
+];
+const CPOP={"Qatar":"3.0M","Saudi Arabia":"35M","Kuwait":"4.9M","Iraq":"46M","Iran":"90M","Pakistan":"241M","India":"1.45B"};
+const TZ={QA:180,SA:180,KW:180,IQ:180,IR:210,PK:300,IN:330};
+const popTxt=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1).replace(/\.0$/,'')+'M':Math.round(v/1e3)+'k';
+const tCol=t=>{const k=Math.max(0,Math.min(1,(t-19)/14));const c=k<.5?[[110,198,255],[255,209,102]]:[[255,209,102],[255,107,61]],u=k<.5?k*2:(k-.5)*2;return `rgb(${c[0].map((v,i)=>Math.round(v+(c[1][i]-v)*u)).join(',')})`};
+const RAD=Math.PI/180;
+const hav=(a,b,c,d)=>{const x=Math.sin((c-a)*RAD/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin((d-b)*RAD/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const P=W.map(([n,la,lo,c,pop,hi,lo2,rg])=>({n,la,lo,c,pop,hi,lw:lo2,rg,cum:0}));
+for(let i=1;i<P.length;i++)P[i].cum=P[i-1].cum+hav(P[i-1].la,P[i-1].lo,P[i].la,P[i].lo);
+const TOTAL=P[P.length-1].cum;
+const segC=i=>i===0?"QA":P[i].c;
+const spans=[];for(let i=0;i<P.length-1;i++){const c=segC(i);let s=spans[spans.length-1];if(!s||s.c!==c){s={c,a:P[i].cum,b:P[i].cum,stops:[]};spans.push(s)}s.b=P[i+1].cum}
+P.forEach((p,i)=>{const s=spans.find(s=>s.c===(i===0?"QA":p.c));if(s)s.stops.push(p)});
+
+const fmt=(v,dp=0)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:dp,minimumFractionDigits:dp});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const num=v=>Math.max(0,parseInt(String(v).replace(/[^\d]/g,''))||0);
+let state={steps:675000,updatedAt:null,history:[]},km=0;
+
+function where(k){const kk=Math.min(k,TOTAL);let i=0;while(i<P.length-2&&P[i+1].cum<kk)i++;
+  const a=P[i],b=P[i+1],t=Math.max(0,Math.min(1,(kk-a.cum)/((b.cum-a.cum)||1)));
+  return {i,t,la:a.la+(b.la-a.la)*t,lo:a.lo+(b.lo-a.lo)*t,c:segC(i),next:b,prev:a}}
+
+/* ---------- globe ---------- */
+const cv=$('globe'),ctx=cv.getContext('2d');
+let pd=0,layer='terrain',proj=null,path=null,land=null,routeSet=new Set(Object.values(CO).map(c=>c[2])),rot=[-62,-4,0],base=1,zoom=1,t0=performance.now();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function decodeWorld(g){
+  const dec=(s,o)=>{const r=[];let px=o[0],py=o[1];for(let i=0;i<s.length;i+=2){let x=s.charCodeAt(i)-64,y=s.charCodeAt(i+1)-64;x=(x>>1)^(-(x&1));y=(y>>1)^(-(y&1));x+=px;y+=py;px=x;py=y;r.push([x/1024,y/1024])}return r};
+  const fix=poly=>{const f={type:"Polygon",coordinates:poly};if(d3.geoArea(f)>2*Math.PI)poly.forEach(r=>r.reverse());return poly};
+  for(const f of g.features){const G=f.geometry;if(!G)continue;
+    if(g.UTF8Encoding&&G.encodeOffsets){
+      if(G.type==="Polygon")G.coordinates=G.coordinates.map((r,i)=>dec(r,G.encodeOffsets[i]));
+      else if(G.type==="MultiPolygon")G.coordinates=G.coordinates.map((p,i)=>p.map((r,j)=>dec(r,G.encodeOffsets[i][j])));
+      delete G.encodeOffsets}
+    if(G.type==="Polygon")G.coordinates=fix(G.coordinates);else if(G.type==="MultiPolygon")G.coordinates=G.coordinates.map(fix)}
+  return g;
+}
+function setup(){
+  if(!window.d3){cv.style.display='none';return false}
+  try{if(window.__WORLD)land=decodeWorld(window.__WORLD)}catch(e){land=null}
+  proj=d3.geoOrthographic().clipAngle(90).precision(.4);path=d3.geoPath(proj,ctx);
+  const coarse=matchMedia('(pointer: coarse)').matches;
+  if(!coarse)d3.select(cv).call(d3.drag().on('drag',e=>{const k=75/proj.scale()*2;rot=[rot[0]+e.dx*k,Math.max(-80,Math.min(80,rot[1]-e.dy*k)),0];paint()}));
+  else{let lx=null;cv.addEventListener('pointerdown',e=>{lx=e.clientX});
+    cv.addEventListener('pointermove',e=>{if(lx===null||pd)return;const k=75/proj.scale()*2;rot=[rot[0]+(e.clientX-lx)*k,rot[1],0];lx=e.clientX;paint()});
+    for(const t of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(t,()=>{lx=null})}
+  cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd){e.cancelable&&e.preventDefault();zoom=Math.max(.45,Math.min(12,zoom*d/pd));paint()}pd=d}},{passive:false});
+  cv.addEventListener('touchend',()=>{pd=0});
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(12,zoom*Math.exp(-e.deltaY*.0015)));paint()},{passive:false});
+  const z=f=>{zoom=Math.max(.45,Math.min(12,zoom*f));if(f>1&&zoom>1.6){const w=where(km);rot=[-w.lo,-w.la,0]}paint()};
+  $('zin').onclick=()=>z(1.35);$('zout').onclick=()=>z(1/1.35);$('zr').onclick=()=>{zoom=1;rot=[-62,-4,0];paint()};
+  return true;
+}
+let Wd=0,H=0,cx=0,cy=0;
+function size(){
+  const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);Wd=r.width;H=r.height;
+  cv.width=Wd*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const narrow=Wd<700;
+  // fit the route (≈0.48 × 0.38 rad) into the free area beside / below the HUD
+  // whole-globe view: the limb stays visible, the route sits in the upper half of the sphere
+  if(narrow){cx=Wd*.5;cy=H*.92;base=Math.min(Wd*1.2,H*.95)}else{cx=Wd*.63;cy=H*.93;base=Math.min(H*.86,Wd*.56)}
+  paint();
+}
+/* ---- realism helpers ---- */
+const DESERT=['saudi','qatar','kuwait','emirates','oman','yemen','egypt','libya','algeria','sahara','mauritania','mali','niger','chad','sudan','jordan'];
+const ARID=['iraq','iran','pakistan','afghanistan','syria','turkmenistan','uzbekistan','kazakhstan','mongolia','morocco','tunisia','somalia','djibouti','eritrea','namibia','botswana','israel','palestine','australia','kyrgyz','tajik'];
+const ICE=['greenland','antarctica','fr. s. antarctic'];
+function landColor(f){const n=String(f.properties&&f.properties.name||'').toLowerCase();
+  if(n==='india')return '#7f8a4c';
+  if(ICE.some(k=>n.includes(k)))return '#e4eaee';
+  if(DESERT.some(k=>n.includes(k)))return '#cfae76';
+  if(ARID.some(k=>n.includes(k)))return '#a98a5e';
+  const la=Math.abs(d3.geoCentroid(f)[1]);
+  return la<14?'#3d6a34':la<32?'#6b8247':la<55?'#56743f':la<66?'#617056':'#8f9a8c'}
+// terrain patches: lon, lat, radius°, colour, strength
+const BLOBS=[[50,20.5,6,'#dba567',.5],[55,33,5,'#c9ad7c',.45],[49,32.2,3.6,'#7e6044',.5],[52.6,29.4,3,'#866647',.45],[57.6,23.1,1.4,'#7a5b42',.5],
+ [45.7,31.8,2.2,'#7a8b4f',.55],[65,28,4,'#94714c',.4],[68.4,26.6,2,'#6f8a48',.55],[71.4,27,3.8,'#d3b27c',.6],[73.4,24.8,2.6,'#c2a06c',.4],
+ [81,26,6,'#6c9043',.5],[77.6,18,5,'#8a8a4e',.4],[75.6,11,3,'#2e6a32',.65],[74.4,15,2.3,'#3a6f35',.55],[78.5,10,2,'#4d7a3a',.4],
+ [84,29.5,4,'#e8ebee',.5],[76.5,34.5,3,'#e8ebee',.5],[71.5,36,3,'#d9dde0',.4],[31.2,27,1,'#5e7c3e',.5],[38,8,6,'#4f7a3a',.35]];
+const rnd=(()=>{let x=7;return()=>(x=(x*16807)%2147483647)/2147483647})();
+const CLOUDS=[];{let n=0;while(n<34){const lo=rnd()*360-180,la=(rnd()*2-1)*60,dry=la>10&&la<37&&lo>30&&lo<82;if(dry&&rnd()<.9)continue;n++;
+  const ang=(rnd()-.5)*.6,len=3+rnd()*9;for(let j=0;j<9;j++){const t=(j/8-.5)*len;CLOUDS.push([lo+t*Math.cos(ang)+(rnd()-.5)*1.5,la+t*Math.sin(ang)+(rnd()-.5)*1.2,.6+rnd()*1.6,.05+rnd()*.09,ang])}}}
+const STARS=Array.from({length:240},()=>[rnd(),rnd(),rnd()*1.2+.2,rnd()*.6+.2]);
+let noisePat=null;
+function makeNoise(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#808080';x.fillRect(0,0,256,256);
+  for(let i=0;i<1400;i++){const r=1+rnd()*9,v=Math.round(90+rnd()*80);x.fillStyle=`rgba(${v},${v},${v},.22)`;x.beginPath();x.arc(rnd()*256,rnd()*256,r,0,7);x.fill()}
+  for(let i=0;i<5000;i++){const v=Math.round(rnd()*255);x.fillStyle=`rgba(${v},${v},${v},.08)`;x.fillRect(rnd()*256,rnd()*256,1.5,1.5)}
+  noisePat=ctx.createPattern(c,'repeat')}
+function paint(){
+  if(!proj||!Wd)return;
+  const sc=base*zoom,now=performance.now();proj.scale(sc).translate([cx,cy]).rotate(rot);
+  ctx.clearRect(0,0,Wd,H);
+  // stars
+  for(const [x,y,r,a] of STARS){ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.fillRect(x*Wd,y*H,r,r)}ctx.globalAlpha=1;
+  // atmosphere
+  let g=ctx.createRadialGradient(cx,cy,sc*.96,cx,cy,sc*1.12);g.addColorStop(0,'rgba(110,180,255,.55)');g.addColorStop(.35,'rgba(70,140,255,.18)');g.addColorStop(1,'rgba(60,120,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,sc*1.12,0,7);ctx.fill();
+  // ocean
+  g=ctx.createRadialGradient(cx-sc*.3,cy-sc*.35,sc*.05,cx,cy,sc);g.addColorStop(0,'#1d5a8f');g.addColorStop(.6,'#0f3a68');g.addColorStop(1,'#071d3a');
+  ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();
+  if(land){
+    const k=Math.max(1,Math.min(6,zoom));
+    // shallow coastal water
+    ctx.lineJoin='round';ctx.beginPath();path(land);
+    ctx.strokeStyle='rgba(70,175,205,.16)';ctx.lineWidth=14*k;ctx.stroke();
+    ctx.strokeStyle='rgba(95,200,215,.22)';ctx.lineWidth=6*k;ctx.stroke();
+    // land by biome
+    for(const f of land.features){if(!f._ct)f._ct=d3.geoCentroid(f);if(d3.geoDistance(f._ct,[-rot[0],-rot[1]])>2.1)continue;ctx.beginPath();path(f);ctx.fillStyle=f._c||(f._c=landColor(f));ctx.fill()}
+    // texture + terrain inside land
+    ctx.save();ctx.beginPath();path(land);ctx.clip();
+    for(const [lo,la,r,c,a] of BLOBS){for(const m of [1,.7,.42]){ctx.globalAlpha=a*.38;ctx.fillStyle=c;ctx.beginPath();path(d3.geoCircle().center([lo,la]).radius(r*m).precision(3)());ctx.fill()}}
+    ctx.globalAlpha=1;
+    if(!noisePat)makeNoise();
+    const an=proj([-rot[0],-rot[1]])||[cx,cy];
+    try{noisePat.setTransform(new DOMMatrix().translateSelf(an[0]+rot[0]*sc/57.3,an[1]-rot[1]*sc/57.3).scaleSelf(Math.max(.6,Math.min(3,zoom*.8))))}catch(e){}
+    ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.55;ctx.fillStyle=noisePat;ctx.fillRect(0,0,Wd,H);
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.restore();
+    // borders
+    ctx.beginPath();path(land);ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=.6;ctx.stroke();
+  }
+  // clouds
+  const drift=reduce?0:(now/1000)*.25,center=[-rot[0],-rot[1]];
+  for(const [lo,la,r,a,ang] of CLOUDS){const p=[((lo+drift+540)%360)-180,la],dd=d3.geoDistance(p,center);if(dd>1.5)continue;
+    const xy=proj(p);if(!xy)continue;const rr=r*RAD*sc*(.35+.65*Math.cos(dd));
+    const cg=ctx.createRadialGradient(xy[0],xy[1],0,xy[0],xy[1],rr);cg.addColorStop(0,`rgba(255,255,255,${a})`);cg.addColorStop(.6,`rgba(255,255,255,${a*.45})`);cg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(xy[0],xy[1],rr*2.6,rr*(.4+.6*Math.cos(dd)),-ang,0,7);ctx.fill()}
+  // sunlight and limb
+  g=ctx.createRadialGradient(cx-sc*.45,cy-sc*.5,0,cx,cy,sc*1.02);g.addColorStop(0,'rgba(255,250,235,.16)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(.88,'rgba(0,5,20,.28)');g.addColorStop(1,'rgba(0,5,20,.65)');
+  ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();
+  if(layer!=='terrain'){ctx.fillStyle='rgba(3,10,24,.38)';ctx.beginPath();path({type:"Sphere"});ctx.fill()}
+  // country names along the route
+  const vis=(lo,la)=>d3.geoDistance([lo,la],center)<Math.PI/2-.05;
+  if(land&&zoom>.8){ctx.font=`500 ${zoom>2?13:11}px Inter, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const f of land.features){const n=f.properties&&f.properties.name;if(!routeSet.has(n))continue;
+      const c=n==='India'?[78.5,21.5]:n==='Saudi Arabia'?[45,23.5]:n==='Iran'?[54.5,32.5]:d3.geoCentroid(f);if(!vis(c[0],c[1]))continue;
+      const [x,y]=proj(c);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillText(n.toUpperCase().split('').join(' '),x,y);if(layer==='people'){ctx.fillStyle='rgba(255,214,140,.95)';ctx.font='600 13px Inter, sans-serif';ctx.fillText(CPOP[n]+' people',x,y+17);ctx.font=`500 ${zoom>2?13:11}px Inter, sans-serif`}}
+    ctx.textAlign='start'}
+  // route ahead (imaginary)
+  ctx.setLineDash([3,6]);ctx.lineCap='round';ctx.lineWidth=1.8;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=3;
+  if(layer==='climate'){ctx.lineWidth=4;ctx.setLineDash([]);for(let i=0;i<P.length-1;i++){ctx.strokeStyle=tCol((P[i].hi+P[i+1].hi)/2);ctx.beginPath();path({type:"LineString",coordinates:[[P[i].lo,P[i].la],[P[i+1].lo,P[i+1].la]]});ctx.stroke()}}
+  else{ctx.beginPath();path({type:"LineString",coordinates:P.map(p=>[p.lo,p.la])});ctx.stroke()}ctx.setLineDash([]);
+  // walked
+  const w=where(km);ctx.lineWidth=3.6;
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(km<=a.cum)break;
+    const end=km>=b.cum?[b.lo,b.la]:[w.lo,w.la];
+    ctx.strokeStyle=CO[segC(i)][1];ctx.shadowColor=CO[segC(i)][1];ctx.shadowBlur=12;
+    ctx.beginPath();path({type:"LineString",coordinates:[[a.lo,a.la],end]});ctx.stroke()}
+  ctx.shadowBlur=0;
+  // stop dots
+  for(const p of P){if(!vis(p.lo,p.la))continue;const [x,y]=proj([p.lo,p.la]);ctx.fillStyle=km>=p.cum?'#fff':'rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x,y,zoom>2?2.6:1.8,0,7);ctx.fill()}
+  if(layer==='people'){for(const p of P){if(!p.pop||!vis(p.lo,p.la))continue;const [x,y]=proj([p.lo,p.la]),r=2+Math.sqrt(p.pop/1e6)*4.5*Math.min(2.5,Math.sqrt(zoom));
+      ctx.fillStyle='rgba(255,196,110,.28)';ctx.strokeStyle='rgba(255,214,140,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+      if(p.pop>=(zoom>2.5?1:zoom>1.6?1e6:3e6)){const t=popTxt(p.pop);ctx.font='700 12px Inter, sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(3,10,24,.8)';ctx.strokeText(t,x,y-r-8);ctx.fillStyle='#ffd68c';ctx.fillText(t,x,y-r-8);ctx.textAlign='start'}}}
+  if(layer==='climate'){for(const p of P){if(!vis(p.lo,p.la))continue;const [x,y]=proj([p.lo,p.la]);ctx.fillStyle=tCol(p.hi);ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();
+      if(p.pop>=(zoom>2.5?1:zoom>1.6?1e6:3e6)||p===P[0]||p===P[P.length-1]){const t=p.hi+'°';ctx.font='700 12px Inter, sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(3,10,24,.8)';ctx.strokeText(t,x,y-12);ctx.fillStyle=tCol(p.hi);ctx.fillText(t,x,y-12);ctx.textAlign='start'}}}
+  const label=(lo,la,txt,col,dot,strong)=>{if(!vis(lo,la))return;const [x,y]=proj([lo,la]);
+    if(dot){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,dot,0,7);ctx.fill()}
+    ctx.font=`${strong?600:500} ${strong?14:12}px Inter, sans-serif`;ctx.textBaseline='middle';
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(3,10,24,.65)';ctx.strokeText(txt,x+9,y);ctx.fillStyle=strong?'#fff':'rgba(255,255,255,.85)';ctx.fillText(txt,x+9,y)};
+  label(P[0].lo,P[0].la,'Doha','#ff4f7b',4.5,1);
+  const L=P[P.length-1];label(L.lo,L.la,Wd<700?'TKM':'TKM College, Kollam','#ffad33',4.5,1);
+  if(zoom>2.5)P.slice(1,-1).forEach(p=>{if(p!==w.next)label(p.lo,p.la,p.n.replace(/ \(.*\)/,''),'',0,0)});
+  if(km<TOTAL&&w.next!==L)label(w.next.lo,w.next.la,'Next: '+w.next.n.replace(/ \(.*\)/,''),'',0,0);
+  // walker
+  if(vis(w.lo,w.la)){const [x,y]=proj([w.lo,w.la]),col=CO[w.c][1],ph=reduce?.5:((now-t0)%1800)/1800;
+    ctx.fillStyle=col;ctx.globalAlpha=.55*(1-ph);ctx.beginPath();ctx.arc(x,y,6+ph*18,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke()}
+}
+let onScreen=true,lastF=0;
+new IntersectionObserver(es=>{onScreen=es[0].isIntersecting}).observe(cv);
+function loop(now){if(onScreen&&(!now||now-lastF>(Wd<700?33:16))){lastF=now||0;paint()}if(!reduce)requestAnimationFrame(loop)}
+function intro(){
+  if(reduce){loop();return}
+  const from=[-15,-10,0],to=[-62,-4,0],z0=.6,t1=performance.now(),D=2200;
+  const step=now=>{const t=Math.min(1,(now-t1)/D),e=1-Math.pow(1-t,3);
+    rot=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e,0];zoom=z0+(1-z0)*e;paint();
+    if(t<1)requestAnimationFrame(step);else loop()};
+  requestAnimationFrame(step);
+}
+
+/* ---------- page ---------- */
+const MOT={QA:"The bravest steps are the first ones.",SA:"Through the desert, side by side.",KW:"Kuwait is calling. Keep moving.",IQ:"Where two great rivers meet, we keep walking.",IR:"The longest coast. The strongest legs.",PK:"Halfway home and still smiling.",IN:"Home is in the air now. Don't stop."};
+function regionStart(r){return P.find(p=>p.rg===r).cum}
+let tzC='QA';
+function clock(){const el=$('lt');if(!el)return;const d=new Date(Date.now()+TZ[tzC]*6e4);el.textContent=d.toISOString().slice(11,16)}
+setInterval(clock,20000);
+function renderHere(w){
+  const done=km>=TOTAL,prev=done?P[P.length-1]:w.prev,next=done?prev:w.next,near=done?prev:(km-prev.cum<=next.cum-km?prev:next);
+  const r=R[prev.rg],cc=done?'IN':w.c,city=near.pop?near:(prev.pop?prev:next);tzC=cc;
+  $('here').style.setProperty('--t',r[1]);
+  $('here').innerHTML=`<div class="in"><div>
+    <p class="lab"><span class="live"></span>${done?'You made it':'You are walking through'} · ${CO[cc][0]}</p>
+    <h3>${esc(r[0])}</h3><p class="feel">${esc(r[6])}</p>
+    <p class="near">${done?'Arrived at TKM College of Engineering, Kollam.':`Near ${esc(near.n.replace(/ \(.*\)/,''))} · ${fmt(Math.abs(near.cum-km))} km ${near.cum>km?'ahead':'behind you'}`}</p></div>
+    <div class="tiles">
+      <div class="tile"><p class="k">Local time</p><p class="v" id="lt">--:--</p><p class="d">${CO[cc][0]}</p></div>
+      <div class="tile"><p class="k">December weather</p><p class="v">${city.hi}° / ${city.lw}°</p><p class="d">${esc(r[2])}</p></div>
+      <div class="tile"><p class="k">People</p><p class="v">${popTxt(city.pop)}</p><p class="d">in ${esc(city.n.replace(/ \(.*\)/,'').replace(/^TKM College of Engineering, /,''))} · ${CPOP[CO[cc][0]]} in ${CO[cc][0]}</p></div>
+      <div class="tile"><p class="k">Say hello</p><p class="v">${esc(r[3])}</p><p class="d">${esc(r[4])}</p></div>
+      <div class="tile wide"><p class="k">Taste of the road</p><p class="v" style="font-size:22px">${esc(r[5])}</p></div>
+    </div></div>`;
+  clock();
+}
+let cardsKey='';
+function renderCards(w){
+  const cur=km>=TOTAL?R.length-1:w.prev.rg,key=cur+'|'+Math.round(km);if(key===cardsKey)return;cardsKey=key;
+  $('pcs').innerHTML=R.map((r,i)=>{const at=regionStart(i),open=km>=at||i===0,isNow=i===cur&&km<TOTAL,stops=P.filter(p=>p.rg===i);
+    const cc=stops[stops.length-1].c==='QA'||i===0?'QA':stops[stops.length-1].c;
+    if(!open)return `<div class="pc lock" id="pc${i}"><div class="st"><span>${CO[cc][0]}</span><span>${fmt(at)} km</span></div><h4>${esc(r[0])}</h4><p>Locked. Walk ${fmt(at-km)} km more, about ${fmt((at-km)*1000/STRIDE)} steps, to open this postcard.</p><div class="ft">${stops.map(p=>esc(p.n.replace(/ \(.*\)/,''))).join(' · ')}</div></div>`;
+    return `<div class="pc${isNow?' now':''}" id="pc${i}" style="--t:${r[1]}"><div class="st"><span>${CO[cc][0]}</span><span>${isNow?'You are here':'Visited ✓'}</span></div><h4>${esc(r[0])}</h4><p>${esc(r[6])}</p>
+      <div class="ft">Say <b>${esc(r[3])}</b> · taste <b>${esc(r[5])}</b><br>${stops[0].hi}° by day in December</div></div>`}).join('');
+  const el=$('pc'+cur);if(el){const box=$('pcs');box.scrollLeft=Math.max(0,el.offsetLeft-box.offsetLeft-8)}
+}
+function update(){
+  const steps=num(state.steps);km=steps*STRIDE/1000;
+  $('km').textContent=fmt(km);$('stx').textContent=fmt(steps);
+  const pct=Math.min(100,km/TOTAL*100),w=where(km);
+  $('of').innerHTML=`of <b>${fmt(TOTAL)} km</b> to TKM · ${fmt(pct,pct<10?1:0)}%`;
+  if(km>=TOTAL)$('now').innerHTML=`<span class="dot" style="background:${CO.IN[1]}"></span><b>We made it to TKM!</b> ${fmt(km-TOTAL)} km to spare.`;
+  else{const left=w.next.cum-km;
+    $('now').innerHTML=`<span class="dot" style="background:${CO[w.c][1]}"></span>Walking through <b>${CO[w.c][0]}</b><br>Next: ${esc(w.next.n)} in <b>${fmt(left)} km</b> (${fmt(left*1000/STRIDE)} steps)`}
+  $('mot').textContent=km>=TOTAL?'Welcome home, TKMians.':MOT[w.c];
+  $('story').innerHTML=km>=TOTAL?'We walked all the way home. <em>Together.</em>':`Somewhere in Kollam, the old campus is waiting. <em>${fmt(TOTAL-km)} km</em> to go.`;
+  $('bar').innerHTML=spans.map(s=>{const f=Math.max(0,Math.min(1,(km-s.a)/(s.b-s.a)));
+    return `<div style="flex:${s.b-s.a}"><i style="width:${f*100}%;background:${CO[s.c][1]}"></i></div>`}).join('');
+  $('tl').innerHTML=spans.map(s=>`<span style="flex:${s.b-s.a}">${(s.b-s.a)/TOTAL>.09?CO[s.c][0]:''}</span>`).join('');
+  renderHere(w);renderCards(w);
+  const now=new Date(),day=now.getFullYear()===2026&&now.getMonth()===11?now.getDate():(now<new Date(2026,11,1)?1:31);
+  const perDay=km/day,eta=perDay>0?Math.ceil(TOTAL/perDay):0;
+  $('pace').textContent=km>=TOTAL?`Day ${day} · TKM reached`:`Day ${day} · at this pace, TKM ${eta<=31?'by Dec '+eta:'in ~'+fmt(eta)+' days'}`;
+  if(state.updatedAt){const d=new Date(state.updatedAt);if(!isNaN(d))$('upd').textContent='Updated '+d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+  $('undo').hidden=!(state.history&&state.history.length>1);
+  paint();
+}
+if(setup()){new ResizeObserver(size).observe(cv);intro()}
+update();$('upd').textContent='Loading…';
+
+for(const b of document.querySelectorAll('.layers button'))b.addEventListener('click',()=>{layer=b.dataset.l;
+  for(const x of document.querySelectorAll('.layers button'))x.setAttribute('aria-pressed',x===b);
+  const lg=$('legend');lg.hidden=layer==='terrain';lg.innerHTML=layer==='climate'?'December highs <span>19°</span><i></i><span>33°</span>':'<b></b> circle size = city population';paint()});
+$('pprev').onclick=()=>$('pcs').scrollBy({left:-320,behavior:'smooth'});$('pnext').onclick=()=>$('pcs').scrollBy({left:320,behavior:'smooth'});
+/* ---------- shared live data ---------- */
+const sIn=$('steps');let ref=null,busy=false;
+const msg=t=>{$('msg').textContent=t};
+const btns=on=>{for(const b of document.querySelectorAll('#admin button'))b.disabled=!on};
+sIn.addEventListener('blur',()=>{if(sIn.value.trim())sIn.value=fmt(num(sIn.value))});
+async function write(doc,label){if(!ref||busy)return;busy=true;btns(false);
+  try{await ref.set(doc);msg(label)}catch(e){if(e&&e.code==='invalid_argument')$('admin').hidden=true;else msg('Could not save right now. Please try again.')}
+  busy=false;btns(true)}
+$('admin').addEventListener('submit',e=>{e.preventDefault();if(!sIn.value.trim()){msg('Enter the team step total first.');return}
+  const steps=num(sIn.value),at=new Date().toISOString(),hist=(Array.isArray(state.history)?state.history:[]).slice(-60);hist.push({steps,at});
+  write({steps,stride:STRIDE,updatedAt:at,history:hist},'Saved. Everyone now sees '+fmt(steps)+' steps.')});
+$('undo').addEventListener('click',()=>{const h=(state.history||[]).slice(0,-1);if(!h.length)return;
+  write({steps:h[h.length-1].steps,stride:STRIDE,updatedAt:new Date().toISOString(),history:h},'Last update undone.')});
+(async()=>{
+  // Edit steps.json (next to this file) to update the total for everyone.
+  try{const r=await fetch('steps.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+    state={steps:num(d.steps),updatedAt:d.updated||null,history:[]}}
+  catch(e){$('upd').textContent='Day 1 total';}
+  update();
+})();
+}
+</script>
+</body>
+</html>
