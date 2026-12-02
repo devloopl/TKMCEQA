@@ -88,10 +88,34 @@ details.stops li a:hover{border-bottom-color:currentColor}
 @media(max-width:700px){.layers{left:auto;right:16px;transform:none;bottom:16px}.layers button{padding:0 11px;font-size:13px}.legend{left:16px;transform:none;bottom:68px}}
 .hint{position:absolute;right:max(5vw,16px);bottom:24px;font-size:13px;color:#5d6f8a;pointer-events:none}
 .track{padding:28px 0 8px}
-.bar{display:flex;gap:3px;height:6px}
+.trh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.trh b{color:var(--ink);font-weight:600}
+.barw{position:relative}
+.bar{display:flex;gap:3px;height:10px}
+.you{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 14px rgba(255,255,255,.6)}
+.bar div.ahead{opacity:.55}
+.bar div.cur i{box-shadow:0 0 10px currentColor}
+.ctry{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px}
+.cc{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.cc .h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .h i{flex:none;width:8px;height:8px;border-radius:50%}
+.cc .b{margin:8px 0 2px;font:300 26px/1 "Inter Tight",sans-serif;white-space:nowrap}
+.cc .b small{font-size:13px;color:var(--mute);margin-left:3px}
+.cc .s{font-size:12px;color:var(--mute);line-height:1.35;min-height:2.7em}
+.cc .m{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
+.cc .m i{display:block;height:100%}
+.cc .tg{display:inline-block;margin-bottom:8px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--mute)}
+.cc.done{border-color:transparent}
+.cc.done .tg{background:rgba(255,255,255,.14);color:#fff}
+.cc.now{box-shadow:0 0 0 1.5px var(--k),0 8px 24px rgba(0,0,0,.35)}
+.cc.now .tg{background:var(--k);color:#050b16}
+.cc.next .h,.cc.next .b{opacity:.75}
+@media(max-width:1000px){.ctry{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -18px 0;padding:2px 18px 6px;scrollbar-width:none}.ctry::-webkit-scrollbar{display:none}.cc{flex:0 0 150px;scroll-snap-align:start}}
+.bar{display:flex;gap:3px;height:10px}
 .bar div{position:relative;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0}
-.tl{display:flex;gap:3px;margin-top:8px;font-size:12px;color:var(--mute)}
+.tl{display:flex;gap:3px;margin-top:8px;font-size:11px;color:var(--mute);font-weight:600;letter-spacing:.02em}
+.tl span.d{color:var(--ink)}
 .tl span{overflow:hidden;white-space:nowrap;text-overflow:clip}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:22px;font-size:14px;color:var(--mute)}
 .meta b{color:var(--ink);font-weight:500}
@@ -202,8 +226,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 
 <div class="wrap">
   <div class="track">
-    <div class="bar" id="bar"></div>
+    <div class="trh"><span>Route progress</span><span id="pct"></span></div>
+    <div class="barw"><div class="bar" id="bar"></div><span class="you" id="you"></span></div>
     <div class="tl" id="tl"></div>
+    <div class="ctry" id="ctry"></div>
     <div class="meta"><span><b id="stx">0</b> team steps</span><span id="pace"></span><span id="upd">Loading…</span></div>
   </div>
 
@@ -510,9 +536,19 @@ function update(){
   else{const left=w.next.cum-km;
     $('now').innerHTML=`<span class="dot" style="background:${CO[w.c][1]}"></span>Walking through <b>${CO[w.c][0]}</b><br>Next: ${esc(w.next.n)} in <b>${fmt(left)} km</b> (${fmt(left*1000/STRIDE)} steps)`}
   $('mot').textContent=km>=TOTAL?'Welcome home, TKMians.':MOT[w.c];
-  $('bar').innerHTML=spans.map(s=>{const f=Math.max(0,Math.min(1,(km-s.a)/(s.b-s.a)));
-    return `<div style="flex:${s.b-s.a}"><i style="width:${f*100}%;background:${CO[s.c][1]}"></i></div>`}).join('');
-  $('tl').innerHTML=spans.map(s=>`<span style="flex:${s.b-s.a}">${(s.b-s.a)/TOTAL>.09?CO[s.c][0]:''}</span>`).join('');
+  const pctAll=Math.min(100,km/TOTAL*100),passed=spans.filter(x=>km>=x.b).length;
+  $('pct').innerHTML=`<b>${passed}/7</b> countries crossed · <b>${fmt(pctAll,1)}%</b> done`;
+  $('you').style.left=pctAll+'%';$('you').style.display=km>=TOTAL?'none':'';
+  $('bar').innerHTML=spans.map(s=>{const f=Math.max(0,Math.min(1,(km-s.a)/(s.b-s.a))),st=f>=1?'done':f>0?'cur':'ahead';
+    return `<div class="${st}" style="flex:${s.b-s.a};color:${CO[s.c][1]}" title="${CO[s.c][0]}"><i style="width:${f*100}%;background:${CO[s.c][1]}"></i></div>`}).join('');
+  const CODE={QA:'QA',SA:'SA',KW:'KW',IQ:'IQ',IR:'IR',PK:'PK',IN:'IN'};
+  $('tl').innerHTML=spans.map(s=>`<span class="${km>=s.b?'d':''}" style="flex:${s.b-s.a}">${(s.b-s.a)/TOTAL>.03?(km>=s.b?'✓ ':'')+CODE[s.c]:''}</span>`).join('');
+  let nowIdx=spans.findIndex(s=>km<s.b);
+  $('ctry').innerHTML=spans.map((s,i)=>{const len=s.b-s.a,f=Math.max(0,Math.min(1,(km-s.a)/len)),col=CO[s.c][1];
+    if(f>=1)return `<div class="cc done" style="--k:${col};background:linear-gradient(160deg,${col}33,var(--card) 80%)"><span class="tg">✓ Crossed</span><div class="h"><i style="background:${col}"></i>${CO[s.c][0]}</div><div class="b">${fmt(len)}<small>km</small></div><div class="s">All walked</div><div class="m"><i style="width:100%;background:${col}"></i></div></div>`;
+    if(i===nowIdx)return `<div class="cc now" style="--k:${col};background:linear-gradient(160deg,${col}22,var(--card) 75%)"><span class="tg">Now</span><div class="h"><i style="background:${col}"></i>${CO[s.c][0]}</div><div class="b">${fmt(f*100)}%<small>walked</small></div><div class="s">${fmt(len*(1-f))} km left of ${fmt(len)} · ${fmt(100-f*100)}% to go</div><div class="m"><i style="width:${f*100}%;background:${col}"></i></div></div>`;
+    return `<div class="cc next" style="--k:${col}"><span class="tg">Ahead</span><div class="h"><i style="background:${col}"></i>${CO[s.c][0]}</div><div class="b">${fmt(len)}<small>km</small></div><div class="s">Starts in ${fmt(s.a-km)} km</div><div class="m"><i style="width:0"></i></div></div>`}).join('');
+  {const el=$('ctry').querySelector('.now');if(el&&$('ctry').scrollWidth>$('ctry').clientWidth)$('ctry').scrollLeft=Math.max(0,el.offsetLeft-$('ctry').offsetLeft-176)}
   renderHere(w);renderCards(w);if(typeof ambient==='function')try{ambient(w)}catch(e){}
   const now=new Date(),day=now.getFullYear()===2026&&now.getMonth()===11?now.getDate():(now<new Date(2026,11,1)?1:31);
   const perDay=km/day,eta=perDay>0?Math.ceil(TOTAL/perDay):0;
